@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawPersona - 宠物AI伴侣</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #6C5CE7;
+            --secondary: #A29BFE;
+            --accent: #FD79A8;
+            --background: #0f0f1a;
+            --card-bg: #1a1a2e;
+            --text: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(ellipse at top, #1a1a3e 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, #2d1f3d 0%, transparent 50%);
+        }
+        
+        .app-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .status {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        
+        .pet-avatar {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.4);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pet-name {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .pet-mood {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        .section {
+            padding: 20px;
+        }
+        
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .activity-info {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .activity-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        .ai-chat {
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), rgba(253, 121, 168, 0.2));
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px;
+        }
+        
+        .ai-avatar {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        .ai-message {
+            display: inline;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .nav-item.active {
+            color: var(--secondary);
+        }
+        
+        .nav-item:hover {
+            color: var(--text);
+        }
+        
+        .nav-icon {
+            font-size: 1.3rem;
+        }
+        
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .battery-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+        
+        .battery-icon {
+            width: 20px;
+            height: 10px;
+            border: 1px solid var(--text-muted);
+            border-radius: 2px;
+            position: relative;
+        }
+        
+        .battery-icon::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2px;
+            height: 5px;
+            background: var(--text-muted);
+            border-radius: 0 1px 1px 0;
+        }
+        
+        .battery-level {
+            position: absolute;
+            left: 1px;
+            top: 1px;
+            bottom: 1px;
+            width: 80%;
+            background: #00b894;
+            border-radius: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="logo">🐾 PawPersona</div>
+            <div class="status">
+                <span class="pulse">●</span> 在线 · 设备已连接
+            </div>
+        </div>
+        
+        <div class="pet-avatar">🐕</div>
+        
+        <div class="pet-name">豆豆</div>
+        <div class="pet-mood" id="mood">今天心情不错 😊</div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👣</div>
+                <div class="stat-value" id="steps">2,847</div>
+                <div class="stat-label">今日步数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value" id="calories">156</div>
+                <div class="stat-label">消耗卡路里</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">😴</div>
+                <div class="stat-value" id="sleep">8.5h</div>
+                <div class="stat-label">睡眠时长</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">❤️</div>
+                <div class="stat-value" id="heart">72</div>
+                <div class="stat-label">心率 BPM</div>
+            </div>
+        </div>
+        
+        <div class="ai-chat">
+            <span class="ai-avatar">AI</span>
+            <span class="ai-message" id="aiTip">豆豆今天已经走了8次，超过80%的同体重狗狗！建议下午再出去活动一下~</span>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">📋 今日活动</div>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="activity-icon">🏃</div>
+                    <div class="activity-info">
+                        <div class="activity-title">晨间散步</div>
+                        <div class="activity-time">06:30 · 2.3km</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">🦴</div>
+                    <div class="activity-info">
+                        <div class="activity-title">早餐时间</div>
+                        <div class="activity-time">07:00 · 85g</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">🎾</div>
+                    <div class="activity-info">
+                        <div class="activity-title">互动游戏</div>
+                        <div class="activity-time">10:00 · 15分钟</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">🔋 设备状态</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 10px;">
+                <span>项圈电量</span>
+                <div class="battery-indicator">
+                    <div class="battery-icon">
+                        <div class="battery-level"></div>
+                    </div>
+                    <span>80%</span>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 10px; margin-top: 10px;">
+                <span>定位模式</span>
+                <span style="color: #00b894;">UWB + GPS</span>
+            </div>
+        </div>
+        
+        <div class="bottom-nav">
+            <div class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span>首页</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>数据</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">🎯</span>
+                <span>训练</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>设置</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 模拟实时数据更新
+        function updateData() {
+            const steps = Math.floor(2800 + Math.random() * 200);
+            document.getElementById('steps').textContent = steps.toLocaleString();
+            
+            const calories = Math.floor(150 + Math.random() * 20);
+            document.getElementById('calories').textContent = calories;
+            
+            const heart = Math.floor(68 + Math.random() * 10);
+            document.getElementById('heart').textContent = heart;
+        }
+        
+        // AI建议轮播
+        const aiTips = [
+            "豆豆今天已经走了8次，超过80%的同体重狗狗！建议下午再出去活动一下~",
+            "今天气温较高，记得给豆豆多喝水哦！💧",
+            "豆豆的心率今天比平时稍高，可能是因为太兴奋了~",
+            "建议今晚早点休息，豆豆已经活动量达标了！",
+            "豆豆的睡眠质量不错，今天会是个美好的一天！"
+        ];
+        
+        let tipIndex = 0;
+        setInterval(() => {
+            tipIndex = (tipIndex + 1) % aiTips.length;
+            document.getElementById('aiTip').textContent = aiTips[tipIndex];
+        }, 5000);
+        
+        // 心情状态轮播
+        const moods = [
+            "今天心情不错 😊",
+            "有点小兴奋 🎉",
+            "想出去玩了 🏃",
+            "有点困了 😴",
+            "精力充沛 ⚡"
+        ];
+        
+        let moodIndex = 0;
+        setInterval(() => {
+            moodIndex = (moodIndex + 1) % moods.length;
+            document.getElementById('mood').textContent = moods[moodIndex];
+        }, 8000);
+        
+        // 每10秒更新一次数据
+        setInterval(updateData, 10000);
+    </script>
+</body>
+</html>
